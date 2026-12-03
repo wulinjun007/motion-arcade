@@ -1,0 +1,12 @@
+{
+  "version": "20261204-mature-preview",
+  "type": "static",
+  "status": "preview",
+  "publication": "public preview",
+  "locale": "zh-CN",
+  "models": "official on demand, not redistributed",
+  "wasm": "local",
+  "multiplayer": "manual WebRTC or compatible event service",
+  "based_on": "20261204-mature-candidate",
+  "app_sha256": "148fe35e089a6bbe0ac319214ebb20e4484d40fd2da9e389ed7b10d386f363df"
+}
