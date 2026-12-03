@@ -18,13 +18,13 @@ export function paintScene(c,w,h,game,s,t){
  function star(x,y,r,col){fill(col);c.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.43:r;c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}c.closePath();c.fill()}
  function sparkle(x,y,r,col=C.cream){line(x-r,y,x+r,y,col,2);line(x,y-r,x,y+r,col,2)}
  function bubble(x,y,r,col='#fff9e5cc'){circle(x,y,r,col);circle(x-r*.25,y-r*.25,r*.25,'#fff9')}
- function avatar(x,y,scale,shirt,turn=false){
+ function avatar(x,y,scale,shirt,turn=false, placement={}){
   const coral=shirt===C.coral, side=coral?'left':'right';
   const acting=event&&s.feedback.ok&&((game==='duet'&&s.feedback.target===side)||(game==='pass'&&(s.feedback.passSender==='left'?'right':'left')===side));
   const send=game==='pass'&&s.phase==='catch'&&s.passSender===side&&s.passElapsed<300;
   let key=(game==='run'&&s.lane==='up'&&playable)?'knee':(acting||send)?(coral?'coralUp':'tealUp'):(coral?'coral':'teal');
   if(game==='run')getSprite('knee');else if(game==='duet'||game==='pass')getSprite(coral?'coralUp':'tealUp');let im=getSprite(key);if(!im?.complete||!im.naturalWidth)im=getSprite(coral?'coral':'teal');
-  const height=Math.min(h*(game==='run'?.48:.64),190)*scale,bottom=y+34*scale;
+  const height=placement.height??Math.min(h*(game==='run'?.48:.64),190)*scale,bottom=placement.bottom??y+34*scale;
   ellipse(x,bottom-3,26*scale,7*scale,'#0b1a2780');
   if(im?.complete&&im.naturalWidth){let width=height*im.naturalWidth/im.naturalHeight;c.drawImage(im,x-width/2,bottom-height,width,height)}
   else{box(x-27*scale,bottom-height,54*scale,height,'#345360',20);label('角色加载中',x,bottom-height*.5,10,C.cream)}
@@ -72,7 +72,7 @@ export function paintScene(c,w,h,game,s,t){
  }
  if(game==='duet'||game==='pass'){
   box(w*.04,h*.10,w*.42,h*.80,'#57344680',20);box(w*.54,h*.10,w*.42,h*.80,'#24475880',20);let current=game==='duet'?s.target:s.passSender;
-  if(playable)ellipse(w*(current==='left'?.23:.77),h*.71,40,8,'#ffdf8299');avatar(w*.23,h*.60,.82,C.coral,current==='left');avatar(w*.77,h*.60,.82,C.blue,current==='right');label('左侧玩家',w*.23,h*.86,13,C.cream);label('右侧玩家',w*.77,h*.86,13,C.cream);
+  const ground=h*.84,personHeight=Math.min(h*.65,240);if(playable)ellipse(w*(current==='left'?.23:.77),ground-1,40,8,'#ffdf8299');avatar(w*.23,0,1,C.coral,current==='left',{height:personHeight,bottom:ground});avatar(w*.77,0,1,C.blue,current==='right',{height:personHeight,bottom:ground});label('左侧玩家',w*.23,h*.94,13,C.cream);label('右侧玩家',w*.77,h*.94,13,C.cream);
   if(game==='duet'){
     line(w*.19,h*.16,w*.81,h*.16,C.cream,3);for(let i=0;i<8;i++)circle(w*(.20+i*.085),h*.16,6,i<s.score?C.gold:'#fff9e799');label('共同乐句',w*.5,h*.07,12,C.cream);
     // Keep v12's actual beat phase and window; visuals never drive scoring.
@@ -85,7 +85,7 @@ export function paintScene(c,w,h,game,s,t){
     }
     if(event){let x=s.feedback.target==='left'?w*.23:w*.77;star(x+(s.feedback.target==='left'?37:-37),h*.31,12,s.feedback.ok?C.gold:C.coral);outcome(w*.5,h*.48,s.feedback.ok,s.feedback.text)}
   }
-  else {let from=s.passSender==='left'?w*.23:w*.77,to=w-from,catching=s.phase==='catch',arrived=catching&&s.passElapsed>=300,p=catching?(s.motionOn?Math.max(0,Math.min(1,s.passElapsed/300)):(arrived?1:0)):0;line(from,h*.30,to,h*.30,C.cream,3,[6,7]);if(arrived){ring(to,h*.30,22,C.gold,4);box(to-28,h*.34,56,22,'#f6eab5',11);label('可接',to,h*.375,12,C.ink)}bubble(from+(to-from)*p,h*.30,13,C.gold);label(s.state==='ended'?(s.score>=8?'接力完成':'本局结束'):catching?(arrived?'可接球':'等待球飞出'):'等待发送',w*.5,h*.13,13,C.cream);if(event){let x=s.feedback.passSender==='left'?w*.77:w*.23;star(x,h*.36,16,s.feedback.ok?C.gold:C.coral)}}
+  else {let handInset=Math.min(w*.08,58),from=s.passSender==='left'?w*.23+handInset:w*.77-handInset,to=w-from,catching=s.phase==='catch',arrived=catching&&s.passElapsed>=300,p=catching?(s.motionOn?Math.max(0,Math.min(1,s.passElapsed/300)):(arrived?1:0)):0;line(from,h*.30,to,h*.30,C.cream,3,[6,7]);if(arrived){ring(to,h*.30,22,C.gold,4);box(to-28,h*.34,56,22,'#f6eab5',11);label('可接',to,h*.375,12,C.ink)}bubble(from+(to-from)*p,h*.30,13,C.gold);label(s.state==='ended'?(s.score>=8?'接力完成':'本局结束'):catching?(arrived?'可接球':'等待球飞出'):'等待发送',w*.5,h*.13,13,C.cream);if(event){let x=s.feedback.passSender==='left'?w*.77:w*.23;star(x,h*.36,16,s.feedback.ok?C.gold:C.coral)}}
  }
  if(game==='sort'){
   box(w*.03,h*.08,w*.94,h*.83,'#f5ead266',18);box(w*.06,h*.75,w*.88,9,'#6a857888',5);let cols=[C.coral,C.gold,C.blue];for(let i=0;i<3;i++){let x=w*(.17+i*.33);ellipse(x,h*.77,39,7,'#3f564955');path([[x-34,h*.55],[x+34,h*.55],[x+26,h*.76],[x-26,h*.76]],cols[i]);path([[x+19,h*.55],[x+34,h*.55],[x+26,h*.76],[x+14,h*.76]],'#263e442f');box(x-38,h*.53,76,10,'#f4edd6',5);line(x-28,h*.60,x+28,h*.60,'#fff8d644',2);label(['左','中','右'][i]+' 篮',x,h*.67,13,C.ink);for(let j=0;j<Math.floor((s.score+2-i)/3);j++)circle(x-15+j*13,h*.60,5,'#fff9e3')}
@@ -99,6 +99,6 @@ export function paintScene(c,w,h,game,s,t){
   box(w*.02,h*.06,w*.96,h*.86,'#17314355',18);for(let i=0;i<2;i++){let x=w*(i?.75:.25),sel=s.lane===(i?'right':'left');box(x-43,h*.22,86,h*.52,'#d8ecde45',40);ring(x,h*.45,38,sel?C.gold:'#c9e2e2aa',sel?5:2);star(x,h*.45,14,sel?C.gold:'#d9eced');label(i?'右侧光门':'左侧光门',x,h*.73,13,C.cream);if(sel)label('预览',x,h*.19,13,C.cream)}label('选择方向后确认',w*.5,h*.88,13,C.cream);if(event)outcome(s.feedback.lane==='left'?w*.25:w*.75,h*.60,s.feedback.ok,s.feedback.ok?'已确认':'选错')
  }
  if(game==='remote'){
-  box(w*.02,h*.06,w*.96,h*.86,'#1e2d4370',18);avatar(w*.14,h*.45,.62,C.coral);avatar(w*.86,h*.45,.62,C.blue);label('发起方',w*.14,h*.74,12,C.cream);label('加入方',w*.86,h*.74,12,C.cream);box(w*.23,h*.35,w*.54,h*.32,'#ffffff77',15);for(let i=0;i<8;i++){let x=w*(.27+i*.06);box(x,h*.45,w*.05,h*.12,i<s.score?C.gold:'#6e8c9877',4)}label('共同拼图',w*.5,h*.27,14,C.cream);label(`${s.score} / 8`,w*.5,h*.69,14,C.cream)
+  box(w*.02,h*.06,w*.96,h*.86,'#1e2d4370',18);const ground=h*.91,personHeight=Math.min(h*.78,280);avatar(w*.14,0,1,C.coral,false,{height:personHeight,bottom:ground});avatar(w*.86,0,1,C.blue,false,{height:personHeight,bottom:ground});label('发起方',w*.14,h*.97,12,C.cream);label('加入方',w*.86,h*.97,12,C.cream);box(w*.23,h*.35,w*.54,h*.32,'#ffffff77',15);for(let i=0;i<8;i++){let x=w*(.27+i*.06);box(x,h*.45,w*.05,h*.12,i<s.score?C.gold:'#6e8c9877',4)}label('共同拼图',w*.5,h*.27,14,C.cream);label(`${s.score} / 8`,w*.5,h*.69,14,C.cream)
  }
 }

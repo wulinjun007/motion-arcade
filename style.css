@@ -26,3 +26,6 @@ body[data-game="remote"] .stage{background:url('./assets/mature/puzzle.png') cen
 
 /* Preserve the whole captured playfield in every lobby card. */
 .cardvisual img{object-fit:contain;background:#263c31}
+
+/* A retry is actionable only while an event actually awaits confirmation. */
+#retryMove[hidden]{display:none}
